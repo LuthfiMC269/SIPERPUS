@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin — SIPERPUS Nusantara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="bg-slate-900 text-white sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <span class="font-extrabold text-lg">SIPERPUS <span class="text-blue-400">Admin Panel</span></span>
+      <button onclick="clearSession()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold transition">
+        Keluar Admin
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6 animate-fade-in">
+    <!-- Statistik Ringkas -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <p class="text-xs font-bold text-slate-500 uppercase">Total Judul Buku</p>
+        <p id="stat-books" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <p class="text-xs font-bold text-slate-500 uppercase">Total Anggota</p>
+        <p id="stat-members" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <p class="text-xs font-bold text-slate-500 uppercase">Sedang Dipinjam</p>
+        <p id="stat-active" class="text-2xl font-extrabold text-blue-700 mt-1">0</p>
+      </div>
+      <div class="bg-rose-50 p-5 rounded-2xl border border-rose-200 shadow-sm">
+        <p class="text-xs font-bold text-rose-700 uppercase">Melewati Deadline</p>
+        <p id="stat-overdue" class="text-2xl font-extrabold text-rose-700 mt-1">0</p>
+      </div>
+    </div>
+
+    <!-- Tab Menu -->
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-admin-tab="borrowings" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-600 text-white shadow transition">
+        Daftar Peminjaman
+      </button>
+      <button type="button" data-admin-tab="books" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+        Daftar Buku
+      </button>
+      <button type="button" data-admin-tab="members" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+        Daftar Anggota
+      </button>
+      <button type="button" data-admin-tab="servers" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 transition">
+        Status Server &amp; Analisis Kasus
+      </button>
+    </div>
+
+    <!-- Tab 1: Daftar Peminjaman -->
+    <section data-admin-panel="borrowings" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-5 border-b border-slate-200">
+        <h2 class="text-base font-extrabold text-slate-900">Daftar Peminjaman (Gabungan Server Pusat &amp; Cabang)</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Baris berwarna <strong class="text-rose-600">merah</strong> menunjukkan peminjaman yang melewati deadline pengembalian.</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold uppercase text-slate-500">
+            <tr>
+              <th class="py-3 px-4">ID</th>
+              <th class="py-3 px-4">Anggota</th>
+              <th class="py-3 px-4">Buku</th>
+              <th class="py-3 px-4">Tgl Pinjam</th>
+              <th class="py-3 px-4">Deadline</th>
+              <th class="py-3 px-4">Server Fragmen</th>
+              <th class="py-3 px-4">Status</th>
+            </tr>
+          </thead>
+          <tbody id="admin-borrowings-tbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 2: Daftar Buku -->
+    <section data-admin-panel="books" class="hidden space-y-4">
+      <form id="form-add-book" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-3">
+        <input id="book-title" type="text" required placeholder="Judul Buku Baru" class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        <input id="book-author" type="text" required placeholder="Penulis" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        <input id="book-category" type="text" required placeholder="Kategori" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        <div class="flex gap-2">
+          <input id="book-stock" type="number" min="1" value="5" required class="w-20 px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          <button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">+ Tambah</button>
+        </div>
+      </form>
+
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold uppercase text-slate-500">
+            <tr>
+              <th class="py-3 px-4">Kode</th>
+              <th class="py-3 px-4">Judul Buku</th>
+              <th class="py-3 px-4">Penulis</th>
+              <th class="py-3 px-4">Kategori</th>
+              <th class="py-3 px-4">Stok</th>
+              <th class="py-3 px-4">Replikasi</th>
+            </tr>
+          </thead>
+          <tbody id="admin-books-tbody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 3: Daftar Anggota -->
+    <section data-admin-panel="members" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200 text-xs font-extrabold uppercase text-slate-500">
+          <tr>
+            <th class="py-3 px-4">ID</th>
+            <th class="py-3 px-4">Nama Anggota</th>
+            <th class="py-3 px-4">NIM</th>
+            <th class="py-3 px-4">Email</th>
+            <th class="py-3 px-4">Cabang Asal</th>
+          </tr>
+        </thead>
+        <tbody id="admin-members-tbody" class="divide-y divide-slate-200"></tbody>
+      </table>
+    </section>
+
+    <!-- Tab 4: Status Server (Placeholder) & Studi Kasus -->
+    <section data-admin-panel="servers" class="hidden space-y-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-3xl border-2 border-indigo-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Server Perpus Pusat</h3>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">ONLINE</span>
+          </div>
+          <p class="text-xs font-mono text-slate-500">Database: db_perpus_pusat • Host: 127.0.0.1:3306</p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Menyimpan replika penuh tabel <code>books</code> &amp; <code>members</code>, serta fragmen horizontal tabel <code>peminjaman</code> untuk transaksi di Perpustakaan Pusat.
+          </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl border-2 border-teal-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">Server Perpus Cabang</h3>
+            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">ONLINE</span>
+          </div>
+          <p class="text-xs font-mono text-slate-500">Database: db_perpus_cabang • Host: 127.0.0.1:3306</p>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Menyimpan replika penuh tabel <code>books</code> &amp; <code>members</code>, serta fragmen horizontal tabel <code>peminjaman</code> untuk transaksi di Perpustakaan Cabang.
+          </p>
+        </div>
+      </div>
+
+      <!-- Penjelasan Deskriptif Studi Kasus -->
+      <div class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 space-y-4 shadow-lg">
+        <span class="px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 text-xs font-bold uppercase">
+          Studi Kasus Fragmentasi Horizontal &amp; Replikasi
+        </span>
+        <h3 class="text-xl font-extrabold">
+          Anggota meminjam buku di Perpustakaan Pusat, lalu mengembalikannya di Cabang. Data peminjaman di server mana yang harus diubah?
+        </h3>
+        <div class="text-sm text-slate-300 space-y-3 leading-relaxed">
+          <p class="text-emerald-300 font-bold text-base">
+            Jawaban: Data peminjaman yang harus diubah berada di <u>Server Perpus Pusat</u>.
+          </p>
+          <p>
+            <strong>1. Lokasi Fisik Data Transaksi:</strong> Karena tabel <code>peminjaman</code> menggunakan <em>Fragmentasi Horizontal</em> berdasarkan lokasi peminjaman awal, baris transaksi tersebut sejak awal dicatat di database milik <strong>Server Perpus Pusat</strong> (<code>db_perpus_pusat.peminjaman</code>) dan tidak tersimpan di tabel peminjaman Server Cabang.
+          </p>
+          <p>
+            <strong>2. Pembaruan Lintas Server:</strong> Ketika anggota mengembalikan buku di Cabang, sistem melakukan permintaan pembaruan (<em>remote update</em>) ke <strong>Server Perpus Pusat</strong> untuk mengubah status transaksi menjadi <code>'Dikembalikan'</code> dan mengisi tanggal pengembalian pada baris transaksi terkait.
+          </p>
+          <p>
+            <strong>3. Sinkronisasi Replikasi Stok Buku:</strong> Selain memperbarui status peminjaman di Server Perpus Pusat, sistem juga memperbarui kolom <code>stock = stock + 1</code> pada tabel master <code>books</code> di <strong>kedua server (Pusat dan Cabang)</strong> karena tabel buku bersifat tereplikasi.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
