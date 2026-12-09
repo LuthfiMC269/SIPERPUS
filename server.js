@@ -12,8 +12,10 @@ app.use(express.static(path.join(__dirname, 'public')));
 const poolPusat = mysql.createPool({
   host: '127.0.0.1',
   user: 'root',
-  password: '',
+  password: 'Rumahkyta1',
   database: 'db_perpus_pusat',
+  allowPublicKeyRetrieval: true,
+  ssl: false,
   waitForConnections: true,
   connectionLimit: 10
 });
@@ -22,8 +24,10 @@ const poolPusat = mysql.createPool({
 const poolCabang = mysql.createPool({
   host: '127.0.0.1',
   user: 'root',
-  password: '',
+  password: 'Rumahkyta1',
   database: 'db_perpus_cabang',
+  allowPublicKeyRetrieval: true,
+  ssl: false,
   waitForConnections: true,
   connectionLimit: 10
 });
